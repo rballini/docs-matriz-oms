@@ -9,16 +9,20 @@
  *   2. Lectura y navegación (scrollbar, menú lateral, encabezados de grupo, métodos HTTP)
  *   3. Tarjetas, bloques de código y botones (superficies elevadas + micro-interacciones)
  *   3b. Profundidad del contenido: tablas, callouts y pasos (Steps)
+ *   3c. Profundidad visual: fondo con degradados (mesh) y superficies glassmorphism
  *   4. Portada: hero, badges, bento grid y bloque de código tipo terminal
  *   5. Demos en video (.demo-video-frame) con cambio automático claro/oscuro
  *   6. Accesibilidad: movimiento reducido
  *   6b. Splash de bienvenida de la home (marcado y lógica en /splash.js)
- *   6c. Modo claro: capas reforzadas (barra superior, superficies sólidas, menú índigo)
+ *   6c. Modo claro: capas reforzadas (hero, formulario y menú índigo)
+ *   6d. Tour guiado de bienvenida (marcado y lógica en /onboarding-tour.js)
  *   7. Footer: logo de Primary como columna derecha (no modificar)
  *
  * Hooks usados (documentados por Mintlify): .card, .callout, .steps, .step,
  * .code-block, .code-group, .method-pill, .method-nav-pill, .sidebar-group,
- * .sidebar-group-header, #sidebar-content, #content, #topbar-cta-button, #footer.
+ * .sidebar-group-header, #sidebar-content, #content, #topbar-cta-button, #navbar,
+ * #footer. #navbar-transition (capa de fondo de la barra superior del tema
+ * "mint") se usa como mejora opcional.
  * Mintlify agrega la clase "dark" al elemento <html> en modo oscuro.
  * Mintlify advierte que la estructura interna de sus componentes puede
  * cambiar: si una actualización altera algún estilo, revisar con
@@ -351,6 +355,186 @@ a.card:hover,
 }
 .dark .step [data-component-part="step-title"] {
   color: #FFFFFF;
+}
+
+/* ---------------------------------------------------------------------------
+ * 3c. Profundidad visual: fondo atmosférico y superficies glassmorphism
+ * ---------------------------------------------------------------------------
+ * - Fondo: degradados radiales (mesh) esmeralda e índigo sobre el color base
+ *   de docs.json (#ECEFF4 en claro, #0B111E en oscuro). Sin colores nuevos:
+ *   solo la paleta de marca con baja opacidad.
+ * - Superficies (tarjetas, acordeones, tablas, callouts, código y barra
+ *   superior): vidrio translúcido con backdrop-filter: blur(12px), borde de
+ *   1px, reflejo superior (inset 0 1px 0) y sombras multicapa de baja opacidad.
+ * - Las reglas de esta sección reemplazan las superficies sólidas de las
+ *   secciones 3 y 3b (van después en la cascada).
+ * ------------------------------------------------------------------------- */
+:root {
+  --mx-mesh:
+    radial-gradient(64rem 40rem at 6% -10%, rgba(59, 181, 140, 0.16), transparent 62%),
+    radial-gradient(56rem 38rem at 100% -4%, rgba(29, 20, 100, 0.10), transparent 64%),
+    radial-gradient(48rem 42rem at 72% 112%, rgba(90, 209, 168, 0.12), transparent 62%),
+    linear-gradient(180deg, #F2F4F8 0%, #ECEFF4 48%, #E8ECF2 100%);
+  --mx-blur: blur(12px) saturate(140%);
+  --mx-glass-bg: rgba(255, 255, 255, 0.62);
+  --mx-glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --mx-glass-border: rgba(203, 213, 225, 0.78);
+  --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 42%);
+  --mx-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.90);
+  --mx-glass-shadow:
+    var(--mx-glass-highlight),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px -2px rgba(15, 23, 42, 0.05),
+    0 18px 36px -18px rgba(15, 23, 42, 0.12);
+  --mx-glass-shadow-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 12px 24px -8px rgba(15, 23, 42, 0.10),
+    0 30px 52px -22px rgba(15, 23, 42, 0.20),
+    0 0 0 1px rgba(59, 181, 140, 0.28);
+}
+.dark {
+  --mx-mesh:
+    radial-gradient(64rem 42rem at 4% -12%, rgba(59, 181, 140, 0.14), transparent 62%),
+    radial-gradient(60rem 44rem at 100% -6%, rgba(29, 20, 100, 0.55), transparent 64%),
+    radial-gradient(52rem 42rem at 62% 116%, rgba(90, 209, 168, 0.08), transparent 62%),
+    linear-gradient(180deg, #0D1424 0%, #0B111E 50%, #090E19 100%);
+  --mx-glass-bg: rgba(19, 28, 46, 0.55);
+  --mx-glass-bg-strong: rgba(19, 28, 46, 0.72);
+  --mx-glass-border: rgba(148, 163, 184, 0.14);
+  --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 42%);
+  --mx-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+  --mx-glass-shadow:
+    var(--mx-glass-highlight),
+    0 1px 2px rgba(0, 0, 0, 0.30),
+    0 6px 16px -4px rgba(0, 0, 0, 0.35),
+    0 22px 44px -20px rgba(0, 0, 0, 0.65);
+  --mx-glass-shadow-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 14px 28px -10px rgba(0, 0, 0, 0.55),
+    0 34px 60px -24px rgba(0, 0, 0, 0.80),
+    0 0 0 1px rgba(90, 209, 168, 0.32),
+    0 0 28px -10px rgba(59, 181, 140, 0.40);
+}
+
+/* Fondo de página con atmósfera. El color base sigue siendo el de docs.json. */
+html body {
+  background-color: var(--mx-bg) !important;
+  background-image: var(--mx-mesh) !important;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* Barra superior: vidrio con borde inferior fino y reflejo.
+ * #navbar está documentado; #navbar-transition es la capa de fondo que usa
+ * el tema "mint" (si no existiera, queda el fondo por defecto de Mintlify). */
+#navbar {
+  border-bottom: 1px solid var(--mx-glass-border) !important;
+  box-shadow: 0 10px 30px -22px rgba(15, 23, 42, 0.35);
+}
+.dark #navbar {
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.75);
+}
+#navbar-transition {
+  background-color: var(--mx-glass-bg-strong) !important;
+  background-image: var(--mx-glass-sheen);
+  -webkit-backdrop-filter: var(--mx-blur) !important;
+  backdrop-filter: var(--mx-blur) !important;
+  opacity: 1 !important;
+}
+
+/* Superficies de contenido: tarjetas, acordeones, tablas, Note e Info */
+.card,
+.accordion,
+#content table,
+.callout[data-callout-type="note"],
+.callout[data-callout-type="info"] {
+  background-color: var(--mx-glass-bg) !important;
+  background-image: var(--mx-glass-sheen);
+  border: 1px solid var(--mx-glass-border) !important;
+  -webkit-backdrop-filter: var(--mx-blur);
+  backdrop-filter: var(--mx-blur);
+  box-shadow: var(--mx-glass-shadow);
+}
+.callout[data-callout-type="note"],
+.callout[data-callout-type="info"] {
+  border-left: 3px solid var(--mx-emerald) !important;
+}
+.dark .callout[data-callout-type="note"],
+.dark .callout[data-callout-type="info"] {
+  border-left-color: var(--mx-emerald-light) !important;
+}
+
+/* Tarjetas: elevación al pasar el cursor con sombra multicapa y borde esmeralda */
+.card {
+  border-radius: 14px !important;
+  transition: transform 0.4s var(--mx-ease), box-shadow 0.4s var(--mx-ease),
+    border-color 0.4s var(--mx-ease), background-color 0.4s var(--mx-ease);
+}
+a.card:hover,
+.card:hover {
+  transform: translateY(-3px);
+  background-color: var(--mx-glass-bg-strong) !important;
+  border-color: var(--mx-border-hover) !important;
+  box-shadow: var(--mx-glass-shadow-hover);
+}
+
+/* Callouts de color (Warning, Tip, Check…): conservan su tinte, suman vidrio y reflejo */
+.callout {
+  -webkit-backdrop-filter: var(--mx-blur);
+  backdrop-filter: var(--mx-blur);
+  box-shadow: var(--mx-glass-shadow);
+}
+.callout:hover {
+  box-shadow: var(--mx-glass-shadow-hover);
+}
+
+/* Bloques y grupos de código: vidrio más denso para no perder legibilidad */
+.code-block,
+.code-group {
+  background-color: var(--mx-glass-bg-strong) !important;
+  background-image: var(--mx-glass-sheen);
+  border: 1px solid var(--mx-glass-border) !important;
+  -webkit-backdrop-filter: var(--mx-blur);
+  backdrop-filter: var(--mx-blur);
+  box-shadow: var(--mx-glass-shadow);
+}
+.code-block:hover,
+.code-group:hover {
+  border-color: rgba(59, 181, 140, 0.40) !important;
+  box-shadow: var(--mx-glass-shadow-hover);
+}
+.code-group .code-block,
+.code-group .code-block:hover {
+  background: transparent !important;
+  border: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Tablas: el vidrio está en el contenedor; las filas pares, apenas marcadas */
+#content table tbody tr:nth-child(even) td {
+  background: rgba(148, 163, 184, 0.07);
+}
+
+/* Pasos: al pasar el cursor, superficie de vidrio */
+.step:hover {
+  background: var(--mx-glass-bg);
+  box-shadow: var(--mx-glass-shadow);
+}
+
+/* Navegadores sin backdrop-filter: superficies casi opacas para mantener el contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --mx-glass-bg: rgba(255, 255, 255, 0.94);
+    --mx-glass-bg-strong: rgba(255, 255, 255, 0.97);
+  }
+  .dark {
+    --mx-glass-bg: rgba(19, 28, 46, 0.94);
+    --mx-glass-bg-strong: rgba(19, 28, 46, 0.97);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1267,32 +1451,15 @@ html.mx-splash-open {
 /* ---------------------------------------------------------------------------
  * 6c. Modo claro: capas reforzadas
  * Todas las reglas usan html:not(.dark): el modo oscuro no se modifica.
- *  1. Barra superior en blanco sólido, separada del fondo gris.
- *  2. Hero, tarjetas, tablas, bloques de código y paneles del formulario en
- *     blanco sólido, con borde #CBD5E1 y sombra suave.
+ *  1. La barra superior, las tarjetas, las tablas y los bloques de código ya
+ *     no son blanco sólido: usan el vidrio translúcido de la sección 3c.
+ *  2. Hero y paneles del formulario en blanco sólido, con borde #CBD5E1 y
+ *     sombra suave.
  *  3. Identidad Primary (índigo suave) en los encabezados de grupo del menú.
  * ------------------------------------------------------------------------- */
 
-/* 1. Barra superior (#navbar es el hook documentado por Mintlify) */
-html:not(.dark) #navbar,
-html:not(.dark) #navbar > div {
-  background-color: #FFFFFF !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-html:not(.dark) #navbar {
-  border-bottom: 1px solid #CBD5E1 !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-}
-
-/* 2. Superficies: fondo sólido, sin transparencias que dejen pasar el gris.
- * Los bordes y la sombra de tarjetas, tablas y callouts salen de las variables
- * --mx-surface-border (#CBD5E1) y --mx-surface-shadow, y conservan su hover. */
+/* 2. Superficies sólidas: hero de la portada y paneles del formulario */
 html:not(.dark) .mx-hero,
-html:not(.dark) .card,
-html:not(.dark) .code-block,
-html:not(.dark) .code-group,
-html:not(.dark) #content table,
 html:not(.dark) .hf-set {
   background-color: #FFFFFF !important;
 }
@@ -1300,13 +1467,6 @@ html:not(.dark) .mx-hero,
 html:not(.dark) .hf-set {
   border-color: #CBD5E1;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-}
-html:not(.dark) .code-block:not(:hover),
-html:not(.dark) .code-group:not(:hover) {
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-}
-html:not(.dark) .code-group .code-block {
-  box-shadow: none;
 }
 
 /* 3. Encabezados de grupo del menú lateral */
@@ -1321,6 +1481,1217 @@ html:not(.dark) .sidebar-group-header:hover {
   border-color: #A5B4FC;
   border-left-color: var(--mx-emerald);
   box-shadow: 0 6px 16px -10px rgba(29, 20, 100, 0.35);
+}
+
+/* ---------------------------------------------------------------------------
+ * 6d. Tour guiado de bienvenida (marcado y lógica en /onboarding-tour.js)
+ * ---------------------------------------------------------------------------
+ * - Se abre solo la primera vez en la home (localStorage:
+ *   matriz_oms_tour_completed) y se relanza con el botón "Tour guiado" de la
+ *   barra superior o con ?tour=1.
+ * - Overlay con desenfoque (4 paneles alrededor de la pestaña destacada),
+ *   anillo esmeralda sobre la pestaña y tarjeta flotante de vidrio con un
+ *   visor 16:9 que reproduce una demo animada en loop (HTML/CSS puro).
+ * ------------------------------------------------------------------------- */
+html.mx-tour-open {
+  overflow: hidden !important;
+}
+
+.mx-tour,
+.mx-tour *,
+.mx-tour *::before,
+.mx-tour *::after {
+  box-sizing: border-box;
+}
+
+.mx-tour {
+  --t-ink: var(--mx-indigo);
+  --t-muted: rgba(29, 20, 100, 0.74);
+  --t-accent: #1F7F60; /* esmeralda oscurecido: contraste AA sobre blanco */
+  --t-shade: rgba(11, 17, 30, 0.42);
+  --t-card-bg: rgba(255, 255, 255, 0.80);
+  --t-card-border: rgba(255, 255, 255, 0.75);
+  --t-card-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    0 18px 40px -12px rgba(15, 23, 42, 0.22),
+    0 48px 80px -32px rgba(15, 23, 42, 0.30);
+  --t-line: rgba(29, 20, 100, 0.10);
+  --t-stage-bg:
+    radial-gradient(120% 90% at 0% 0%, rgba(59, 181, 140, 0.14), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, rgba(29, 20, 100, 0.08), transparent 60%),
+    linear-gradient(160deg, #F8FAFC, #EEF1F6);
+  --t-stage-border: rgba(203, 213, 225, 0.9);
+  --t-node: rgba(255, 255, 255, 0.92);
+  --t-node-border: #CBD5E1;
+  --t-code: #1D1464;
+  --t-soft: rgba(29, 20, 100, 0.06);
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000; /* debajo del splash (2147483000) */
+  color: var(--t-ink);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.dark .mx-tour {
+  --t-ink: #FFFFFF;
+  --t-muted: rgba(226, 232, 240, 0.82);
+  --t-accent: var(--mx-emerald-light);
+  --t-shade: rgba(3, 6, 14, 0.58);
+  --t-card-bg: rgba(19, 28, 46, 0.74);
+  --t-card-border: rgba(148, 163, 184, 0.18);
+  --t-card-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 22px 48px -14px rgba(0, 0, 0, 0.70),
+    0 0 0 1px rgba(90, 209, 168, 0.10);
+  --t-line: rgba(148, 163, 184, 0.16);
+  --t-stage-bg:
+    radial-gradient(120% 90% at 0% 0%, rgba(59, 181, 140, 0.16), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, rgba(29, 20, 100, 0.65), transparent 60%),
+    linear-gradient(160deg, #0F1729, #0B111E);
+  --t-stage-border: rgba(148, 163, 184, 0.16);
+  --t-node: rgba(19, 28, 46, 0.92);
+  --t-node-border: #1E293B;
+  --t-code: #E6E8FF;
+  --t-soft: rgba(148, 163, 184, 0.08);
+}
+
+/* Paneles del overlay: rodean la pestaña destacada */
+.mx-tour__shade {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: var(--t-shade);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 1;
+  transition: top 0.45s var(--mx-ease), left 0.45s var(--mx-ease),
+    width 0.45s var(--mx-ease), height 0.45s var(--mx-ease), opacity 0.35s var(--mx-ease);
+}
+.mx-tour.is-entering .mx-tour__shade,
+.mx-tour.is-leaving .mx-tour__shade {
+  opacity: 0;
+}
+
+/* Anillo sobre la pestaña */
+.mx-tour__ring {
+  position: fixed;
+  border-radius: 10px;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px var(--mx-emerald),
+    0 0 0 6px rgba(59, 181, 140, 0.22),
+    0 0 30px rgba(59, 181, 140, 0.45);
+  transition: top 0.45s var(--mx-ease), left 0.45s var(--mx-ease),
+    width 0.45s var(--mx-ease), height 0.45s var(--mx-ease), opacity 0.3s var(--mx-ease);
+  animation: mx-tour-ring 2.4s var(--mx-ease) infinite;
+}
+.mx-tour__ring.is-hidden {
+  opacity: 0;
+}
+@keyframes mx-tour-ring {
+  0%, 100% { box-shadow: 0 0 0 2px var(--mx-emerald), 0 0 0 6px rgba(59, 181, 140, 0.22), 0 0 30px rgba(59, 181, 140, 0.45); }
+  50% { box-shadow: 0 0 0 2px var(--mx-emerald-light), 0 0 0 10px rgba(59, 181, 140, 0.10), 0 0 40px rgba(90, 209, 168, 0.55); }
+}
+
+/* Tarjeta flotante */
+.mx-tour__card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--t-card-border);
+  background-color: var(--t-card-bg);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 30%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: var(--t-card-shadow);
+  transition: top 0.45s var(--mx-ease), left 0.45s var(--mx-ease),
+    opacity 0.35s var(--mx-ease), transform 0.35s var(--mx-ease);
+}
+.mx-tour__card:focus {
+  outline: none;
+}
+.mx-tour.is-entering .mx-tour__card,
+.mx-tour.is-leaving .mx-tour__card {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+}
+
+.mx-tour__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.mx-tour__count {
+  font-family: var(--mx-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--t-muted);
+}
+.mx-tour__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 60%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 181, 140, 0.35);
+  background: rgba(59, 181, 140, 0.10);
+  color: var(--t-accent);
+  font-family: var(--mx-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mx-tour__chip::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mx-emerald);
+  box-shadow: 0 0 0 3px rgba(59, 181, 140, 0.22);
+}
+
+/* Progreso: segmentos (también sirven para saltar de paso) */
+.mx-tour__progress {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.mx-tour__progress li {
+  flex: 1;
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+.mx-tour__progress li::marker {
+  content: none;
+}
+.mx-tour__seg {
+  flex: 1;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--t-line);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.mx-tour__seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--mx-emerald), var(--mx-emerald-light));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s var(--mx-ease);
+}
+.mx-tour__seg.is-done::after,
+.mx-tour__seg.is-current::after {
+  transform: scaleX(1);
+}
+.mx-tour__seg.is-current {
+  box-shadow: 0 0 10px -1px rgba(59, 181, 140, 0.65);
+}
+.mx-tour__seg:focus-visible {
+  outline: 2px solid var(--mx-emerald);
+  outline-offset: 3px;
+}
+
+.mx-tour__body.is-swapping {
+  animation: mx-tour-swap 0.45s var(--mx-ease);
+}
+@keyframes mx-tour-swap {
+  from { opacity: 0; transform: translateX(var(--t-dir, 12px)); }
+  to { opacity: 1; transform: none; }
+}
+
+.mx-tour__title {
+  margin: 14px 0 6px;
+  font-size: 1.12rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--t-ink);
+}
+.mx-tour__text {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--t-muted);
+}
+.mx-tour__how {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--t-line);
+  background: var(--t-soft);
+  font-size: 0.82rem;
+  color: var(--t-ink);
+}
+.mx-tour__how b {
+  flex: none;
+  color: var(--t-accent);
+  font-family: var(--mx-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+.mx-tour__how code,
+.mx-tour__text code {
+  font-family: var(--mx-mono);
+  font-size: 0.92em;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(59, 181, 140, 0.12);
+  color: var(--t-ink);
+}
+
+/* Botones */
+.mx-tour__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.mx-tour__spacer {
+  flex: 1;
+}
+.mx-tour__keys {
+  font-family: var(--mx-mono);
+  font-size: 0.66rem;
+  color: var(--t-muted);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.mx-tour__btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--t-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.25s var(--mx-ease), border-color 0.25s var(--mx-ease),
+    box-shadow 0.25s var(--mx-ease), transform 0.25s var(--mx-ease), color 0.25s var(--mx-ease);
+}
+.mx-tour__btn:focus-visible {
+  outline: 2px solid var(--mx-emerald);
+  outline-offset: 2px;
+}
+.mx-tour__btn--ghost {
+  color: var(--t-muted);
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.mx-tour__btn--ghost:hover {
+  color: var(--t-ink);
+}
+.mx-tour__btn--secondary {
+  border-color: var(--t-line);
+  background: var(--t-soft);
+}
+.mx-tour__btn--secondary:hover {
+  border-color: rgba(59, 181, 140, 0.45);
+}
+.mx-tour__btn--primary {
+  background: var(--mx-emerald);
+  color: var(--mx-navy);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -8px rgba(59, 181, 140, 0.85);
+}
+.mx-tour__btn--primary:hover {
+  background: var(--mx-emerald-light);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px -8px rgba(59, 181, 140, 0.90);
+}
+.mx-tour__btn[hidden] {
+  display: none;
+}
+
+/* Botón para relanzar el tour (barra superior o flotante) */
+.mx-tour-launcher {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-right: 10px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--mx-glass-border, #CBD5E1);
+  background: var(--mx-glass-bg, rgba(255, 255, 255, 0.62));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--mx-indigo);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px -4px rgba(15, 23, 42, 0.20);
+  transition: border-color 0.25s var(--mx-ease), box-shadow 0.25s var(--mx-ease), transform 0.25s var(--mx-ease);
+}
+.dark .mx-tour-launcher {
+  color: #E6E8FF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 10px -4px rgba(0, 0, 0, 0.6);
+}
+.mx-tour-launcher:hover {
+  border-color: rgba(59, 181, 140, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 20px -10px rgba(59, 181, 140, 0.70);
+  transform: translateY(-1px);
+}
+.mx-tour-launcher:focus-visible {
+  outline: 2px solid var(--mx-emerald);
+  outline-offset: 2px;
+}
+.mx-tour-launcher__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--mx-emerald);
+  color: var(--mx-navy);
+  font-family: var(--mx-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.mx-tour-launcher--floating {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  height: 40px;
+  margin: 0;
+  padding: 0 14px 0 8px;
+}
+@media (max-width: 1023px) {
+  .mx-tour-launcher:not(.mx-tour-launcher--floating) .mx-tour-launcher__label {
+    display: none;
+  }
+  .mx-tour-launcher:not(.mx-tour-launcher--floating) {
+    padding: 0 6px;
+  }
+}
+
+/* ----- Visor 16:9 con la demo ------------------------------------------- */
+.mx-tour__stage {
+  --loop: 8s;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--t-stage-border);
+  background: var(--t-stage-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px -16px rgba(15, 23, 42, 0.35);
+  container-type: inline-size;
+  font-family: var(--mx-mono);
+  font-size: 11px;
+  font-size: clamp(8px, 2.5cqw, 12px);
+  color: var(--t-code);
+  isolation: isolate;
+}
+.mx-tour__stage::before {
+  /* grilla sutil */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--t-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--t-line) 1px, transparent 1px);
+  background-size: 8% 14.2%;
+  opacity: 0.45;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+}
+.mx-tour__stage-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 11%;
+  padding: 0 3%;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-soft);
+  font-size: 0.86em;
+  color: var(--t-muted);
+}
+.mx-tour__stage-bar i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--t-line);
+}
+.mx-tour__stage-bar span {
+  margin-left: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mx-tour__stage-tag {
+  margin-left: auto !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 181, 140, 0.35);
+  color: var(--t-accent);
+  font-weight: 700;
+  flex: none;
+}
+.mx-tour__stage-tag::before {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--mx-emerald);
+  animation: mx-d-blink 1.6s steps(2, start) infinite;
+}
+.mx-tour__stage-time {
+  /* línea de reproducción, como en un video */
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--mx-emerald), var(--mx-emerald-light));
+  transform-origin: left center;
+  animation: mx-d-time var(--loop) linear infinite;
+  opacity: 0.85;
+}
+.mx-tour__screen {
+  position: absolute;
+  inset: 11% 0 0 0;
+}
+@keyframes mx-d-time { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mx-d-blink { to { visibility: hidden; } }
+
+/* Piezas comunes de las demos */
+.mx-d {
+  position: absolute;
+  animation-duration: var(--loop);
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mx-d-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  border-radius: 10px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 18px -12px rgba(15, 23, 42, 0.45);
+  font-weight: 700;
+  color: var(--t-ink);
+  text-align: center;
+}
+.mx-d-node small {
+  font-weight: 500;
+  color: var(--t-muted);
+  font-size: 0.82em;
+}
+.mx-d-ico {
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 8px;
+  background: rgba(59, 181, 140, 0.14);
+  color: var(--t-accent);
+  font-weight: 800;
+}
+.mx-d-wire {
+  height: 0;
+  border-top: 1.5px dashed var(--t-line);
+}
+.mx-d-pkt {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.45em 0.7em;
+  border-radius: 8px;
+  border: 1px solid rgba(59, 181, 140, 0.45);
+  background: var(--t-node);
+  box-shadow: 0 6px 16px -8px rgba(59, 181, 140, 0.70);
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--t-ink);
+  opacity: 0;
+}
+.mx-d-pkt small {
+  font-weight: 500;
+  color: var(--t-muted);
+  font-size: 0.85em;
+}
+.mx-d-pkt--ok {
+  border-color: rgba(90, 209, 168, 0.65);
+  background: rgba(59, 181, 140, 0.16);
+}
+.mx-d-ok {
+  color: var(--t-accent);
+}
+.mx-d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  border: 1px solid var(--t-line);
+  background: var(--t-node);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--t-ink);
+}
+.mx-d-pill i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--mx-emerald);
+}
+
+/* --- Demo 1 · Guías: autenticación con token ---------------------------- */
+.mx-demo-auth .n-app { left: 5%; top: 16%; width: 24%; height: 42%; }
+.mx-demo-auth .n-api { right: 5%; top: 16%; width: 24%; height: 42%; }
+.mx-demo-auth .w { left: 29%; right: 29%; top: 37%; }
+.mx-demo-auth .p1 { top: 20%; animation-name: mx-auth-p1; }
+.mx-demo-auth .p2 { top: 41%; animation-name: mx-auth-p2; }
+.mx-demo-auth .p3 { top: 20%; animation-name: mx-auth-p3; }
+.mx-demo-auth .tok {
+  left: 5%;
+  top: 66%;
+  width: 58%;
+  padding: 0.55em 0.8em;
+  border-radius: 8px;
+  border: 1px solid rgba(59, 181, 140, 0.45);
+  background: rgba(59, 181, 140, 0.12);
+  color: var(--t-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation-name: mx-auth-tok;
+}
+.mx-demo-auth .tok b { color: var(--t-accent); }
+.mx-demo-auth .chk { right: 5%; top: 67%; animation-name: mx-auth-chk; }
+@keyframes mx-auth-p1 {
+  0%, 4% { left: 30%; opacity: 0; }
+  8% { opacity: 1; }
+  28% { left: 46%; opacity: 1; }
+  32%, 100% { left: 50%; opacity: 0; }
+}
+@keyframes mx-auth-p2 {
+  0%, 34% { left: 50%; opacity: 0; }
+  38% { opacity: 1; }
+  54% { left: 32%; opacity: 1; }
+  58%, 100% { left: 29%; opacity: 0; }
+}
+@keyframes mx-auth-tok {
+  0%, 55% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  60%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mx-auth-p3 {
+  0%, 63% { left: 30%; opacity: 0; }
+  67% { opacity: 1; }
+  82% { left: 46%; opacity: 1; }
+  86%, 100% { left: 50%; opacity: 0; }
+}
+@keyframes mx-auth-chk {
+  0%, 84% { opacity: 0; transform: scale(0.8); }
+  88%, 96% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* --- Demo 2 · API REST: ingreso de una orden ---------------------------- */
+.mx-demo-rest .url {
+  left: 4%;
+  right: 4%;
+  top: 7%;
+  display: flex;
+  align-items: center;
+  gap: 2%;
+  padding: 0.55em 0.7em;
+  border-radius: 8px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+}
+.mx-demo-rest .url .m {
+  flex: none;
+  padding: 0.1em 0.45em;
+  border-radius: 4px;
+  background: rgba(59, 181, 140, 0.16);
+  color: var(--t-accent);
+  font-weight: 800;
+}
+.mx-demo-rest .url .q {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--t-ink);
+}
+.mx-demo-rest .url .q span {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  max-width: 100%;
+  animation: mx-rest-type var(--loop) steps(28, end) infinite;
+}
+.mx-demo-rest .url .go {
+  flex: none;
+  padding: 0.25em 0.7em;
+  border-radius: 999px;
+  background: var(--mx-emerald);
+  color: var(--mx-navy);
+  font-weight: 800;
+  animation: mx-rest-go var(--loop) infinite;
+}
+.mx-demo-rest .res {
+  left: 4%;
+  top: 30%;
+  width: 50%;
+  padding: 0.7em 0.8em;
+  border-radius: 8px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+  line-height: 1.55;
+  white-space: pre;
+  animation-name: mx-rest-res;
+}
+.mx-demo-rest .res .k { color: var(--t-accent); }
+.mx-demo-rest .life {
+  right: 4%;
+  top: 30%;
+  width: 36%;
+  bottom: 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.mx-demo-rest .life::before {
+  content: "";
+  position: absolute;
+  left: 1.05em;
+  top: 1em;
+  bottom: 1em;
+  width: 2px;
+  background: var(--t-line);
+}
+.mx-demo-rest .st {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-weight: 700;
+  color: var(--t-ink);
+  animation-duration: var(--loop);
+  animation-iteration-count: infinite;
+}
+.mx-demo-rest .st i {
+  flex: none;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  border: 2px solid var(--mx-emerald);
+  background: var(--mx-emerald);
+  box-shadow: 0 0 0 4px rgba(59, 181, 140, 0.18);
+}
+.mx-demo-rest .st small {
+  display: block;
+  font-weight: 500;
+  color: var(--t-muted);
+}
+.mx-demo-rest .s1 { animation-name: mx-rest-s1; }
+.mx-demo-rest .s2 { animation-name: mx-rest-s2; }
+.mx-demo-rest .s3 { animation-name: mx-rest-s3; }
+@keyframes mx-rest-type {
+  0% { width: 0; }
+  26%, 100% { width: 100%; }
+}
+@keyframes mx-rest-go {
+  0%, 27% { transform: none; filter: none; }
+  29% { transform: scale(0.9); filter: brightness(1.15); }
+  32%, 100% { transform: none; filter: none; }
+}
+@keyframes mx-rest-res {
+  0%, 33% { opacity: 0; transform: translateY(6px); }
+  38%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mx-rest-s1 {
+  0%, 40% { opacity: 0.35; }
+  44%, 95% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+@keyframes mx-rest-s2 {
+  0%, 56% { opacity: 0.35; }
+  60%, 95% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+@keyframes mx-rest-s3 {
+  0%, 72% { opacity: 0.35; }
+  76%, 95% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+
+/* --- Demo 3 · WebSocket: Market Data en tiempo real ---------------------- */
+.mx-demo-ws .conn { left: 4%; top: 7%; animation-name: mx-ws-conn; }
+.mx-demo-ws .conn i { animation: mx-ws-dot var(--loop) infinite; }
+.mx-demo-ws .smd {
+  right: 4%;
+  top: 7%;
+  max-width: 52%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation-name: mx-ws-smd;
+}
+.mx-demo-ws .tbl {
+  left: 4%;
+  right: 4%;
+  top: 30%;
+  bottom: 8%;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  grid-auto-rows: 1fr;
+  border-radius: 8px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+  overflow: hidden;
+}
+.mx-demo-ws .tbl > * {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 0.8em;
+  border-bottom: 1px solid var(--t-line);
+  white-space: nowrap;
+}
+.mx-demo-ws .tbl .h {
+  font-weight: 800;
+  color: var(--t-accent);
+  background: rgba(59, 181, 140, 0.08);
+}
+.mx-demo-ws .tbl .sym {
+  font-weight: 700;
+  color: var(--t-ink);
+}
+.mx-demo-ws .v {
+  overflow: hidden;
+}
+.mx-demo-ws .v b {
+  position: absolute;
+  left: 0.8em;
+  font-weight: 600;
+  color: var(--t-ink);
+  animation-duration: var(--loop);
+  animation-iteration-count: infinite;
+}
+.mx-demo-ws .v b:first-child { animation-name: mx-ws-a; }
+.mx-demo-ws .v b:last-child { animation-name: mx-ws-b; opacity: 0; }
+.mx-demo-ws .v::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(59, 181, 140, 0.22);
+  opacity: 0;
+  animation: mx-ws-flash var(--loop) infinite;
+}
+.mx-demo-ws .v b,
+.mx-demo-ws .v::after {
+  animation-delay: var(--dl, 0s);
+}
+.mx-demo-ws .md {
+  left: 4%;
+  top: 19%;
+  font-size: 0.86em;
+  font-weight: 800;
+  color: var(--t-accent);
+  animation-name: mx-ws-md;
+  animation-duration: calc(var(--loop) / 4);
+}
+@keyframes mx-ws-conn {
+  0% { opacity: 0.4; }
+  8%, 100% { opacity: 1; }
+}
+@keyframes mx-ws-dot {
+  0%, 8% { background: #94A3B8; box-shadow: none; }
+  10%, 100% { background: var(--mx-emerald); box-shadow: 0 0 0 3px rgba(59, 181, 140, 0.25); }
+}
+@keyframes mx-ws-smd {
+  0%, 12% { opacity: 0; transform: translateX(10px); }
+  18%, 96% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes mx-ws-a {
+  0%, 30% { opacity: 1; transform: none; }
+  33%, 62% { opacity: 0; transform: translateY(-60%); }
+  65%, 100% { opacity: 1; transform: none; }
+}
+@keyframes mx-ws-b {
+  0%, 30% { opacity: 0; transform: translateY(60%); }
+  33%, 62% { opacity: 1; transform: none; }
+  65%, 100% { opacity: 0; transform: translateY(60%); }
+}
+@keyframes mx-ws-flash {
+  0%, 30% { opacity: 0; }
+  32% { opacity: 1; }
+  40%, 62% { opacity: 0; }
+  64% { opacity: 1; }
+  72%, 100% { opacity: 0; }
+}
+@keyframes mx-ws-md {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* --- Demo 4 · Risk API: reporte de cuenta -------------------------------- */
+.mx-demo-risk .req {
+  left: 4%;
+  top: 7%;
+  max-width: 64%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mx-demo-risk .lock {
+  right: 4%;
+  top: 7%;
+  color: var(--t-accent);
+}
+.mx-demo-risk .acc {
+  left: 4%;
+  top: 29%;
+  width: 56%;
+  bottom: 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.5em 0.9em;
+  line-height: 1.2;
+  border-radius: 8px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+}
+.mx-demo-risk .acc h6 {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 800;
+  color: var(--t-ink);
+}
+.mx-demo-risk .row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--t-muted);
+}
+.mx-demo-risk .bar {
+  height: 0.7em;
+  border-radius: 999px;
+  background: var(--t-line);
+  overflow: hidden;
+}
+.mx-demo-risk .bar i {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--mx-emerald), var(--mx-emerald-light));
+  transform-origin: left center;
+  animation: mx-risk-bar var(--loop) cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+  animation-delay: var(--dl, 0s);
+}
+.mx-demo-risk .bar--alt i {
+  background: linear-gradient(90deg, #1D1464, #5A50C8);
+}
+.dark .mx-demo-risk .bar--alt i {
+  background: linear-gradient(90deg, #5A50C8, #C7CCFF);
+}
+.mx-demo-risk .pos {
+  right: 4%;
+  top: 29%;
+  width: 34%;
+  bottom: 8%;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+}
+.mx-demo-risk .pos > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.55em 0.7em;
+  border-radius: 8px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+  color: var(--t-ink);
+  font-weight: 700;
+  animation: mx-risk-pos var(--loop) cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+  animation-delay: var(--dl, 0s);
+}
+.mx-demo-risk .pos > div span:last-child { color: var(--t-accent); }
+.mx-demo-risk .pos h6 {
+  margin: 0;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--t-muted);
+}
+@keyframes mx-risk-bar {
+  0%, 8% { transform: scaleX(0); }
+  30%, 92% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes mx-risk-pos {
+  0%, 30% { opacity: 0; transform: translateX(10px); }
+  38%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* --- Demo 5 · Referencia: búsqueda de un código CFI ---------------------- */
+.mx-demo-ref .search {
+  left: 4%;
+  right: 4%;
+  top: 7%;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.6em 0.8em;
+  border-radius: 10px;
+  border: 1px solid rgba(59, 181, 140, 0.45);
+  background: var(--t-node);
+  box-shadow: 0 0 0 3px rgba(59, 181, 140, 0.12);
+  color: var(--t-ink);
+}
+.mx-demo-ref .search .typed {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 6ch;
+  font-weight: 700;
+  animation: mx-ref-type var(--loop) steps(6, end) infinite;
+}
+.mx-demo-ref .search .caret {
+  width: 1.5px;
+  height: 1.2em;
+  margin-left: -0.55em;
+  background: var(--mx-emerald);
+  animation: mx-d-blink 1s steps(2, start) infinite;
+}
+.mx-demo-ref .search kbd {
+  margin-left: auto;
+  padding: 0.05em 0.45em;
+  border-radius: 4px;
+  border: 1px solid var(--t-line);
+  font: inherit;
+  color: var(--t-muted);
+}
+.mx-demo-ref .list {
+  left: 4%;
+  right: 4%;
+  top: 31%;
+  bottom: 8%;
+  display: grid;
+  grid-auto-rows: 1fr;
+  border-radius: 8px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+  overflow: hidden;
+}
+.mx-demo-ref .list > div {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  align-items: center;
+  padding: 0 0.9em;
+  border-bottom: 1px solid var(--t-line);
+  color: var(--t-ink);
+  animation: mx-ref-dim var(--loop) infinite;
+}
+.mx-demo-ref .list > div:last-child { border-bottom: 0; }
+.mx-demo-ref .list b { color: var(--t-accent); }
+.mx-demo-ref .list .hit {
+  animation-name: mx-ref-hit;
+}
+@keyframes mx-ref-type {
+  0%, 6% { width: 0; }
+  30%, 92% { width: 6ch; }
+  100% { width: 0; }
+}
+@keyframes mx-ref-dim {
+  0%, 30% { opacity: 1; }
+  36%, 92% { opacity: 0.32; }
+  100% { opacity: 1; }
+}
+@keyframes mx-ref-hit {
+  0%, 30% { background: transparent; box-shadow: none; }
+  36%, 92% { background: rgba(59, 181, 140, 0.16); box-shadow: inset 3px 0 0 var(--mx-emerald); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+/* --- Demo 6 · Homologación: envío del relevamiento ----------------------- */
+.mx-demo-hml .form {
+  left: 4%;
+  top: 7%;
+  width: 62%;
+  bottom: 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.8em 0.9em;
+  border-radius: 10px;
+  border: 1px solid var(--t-node-border);
+  background: var(--t-node);
+}
+.mx-demo-hml .form h6 {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 800;
+  color: var(--t-ink);
+}
+.mx-demo-hml .fld {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  color: var(--t-muted);
+  font-size: 0.86em;
+}
+.mx-demo-hml .fld span {
+  display: block;
+  padding: 0.35em 0.6em;
+  border-radius: 6px;
+  border: 1px solid var(--t-line);
+  background: var(--t-soft);
+  color: var(--t-ink);
+  font-size: 1.12em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mx-demo-hml .fld span em {
+  display: inline-block;
+  font-style: normal;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: mx-hml-fill var(--loop) steps(20, end) infinite both;
+  animation-delay: var(--dl, 0s);
+}
+.mx-demo-hml .send {
+  align-self: flex-start;
+  padding: 0.4em 1em;
+  border-radius: 999px;
+  background: var(--mx-emerald);
+  color: var(--mx-navy);
+  font-weight: 800;
+  animation: mx-hml-send var(--loop) infinite;
+}
+.mx-demo-hml .ok {
+  right: 4%;
+  top: 34%;
+  width: 28%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.9em 0.6em;
+  border-radius: 10px;
+  border: 1px solid rgba(59, 181, 140, 0.5);
+  background: rgba(59, 181, 140, 0.14);
+  color: var(--t-ink);
+  text-align: center;
+  font-weight: 700;
+  animation-name: mx-hml-ok;
+}
+.mx-demo-hml .ok i {
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  background: var(--mx-emerald);
+  color: var(--mx-navy);
+  font-style: normal;
+  font-weight: 900;
+}
+.mx-demo-hml .ok small {
+  font-weight: 500;
+  color: var(--t-muted);
+}
+@keyframes mx-hml-fill {
+  0%, 4% { max-width: 0; }
+  22%, 94% { max-width: 100%; }
+  100% { max-width: 0; }
+}
+@keyframes mx-hml-send {
+  0%, 64% { transform: none; filter: none; }
+  67% { transform: scale(0.92); filter: brightness(1.15); }
+  70%, 100% { transform: none; filter: none; }
+}
+@keyframes mx-hml-ok {
+  0%, 70% { opacity: 0; transform: translateY(8px) scale(0.95); }
+  76%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* Pantallas chicas: la tarjeta queda abajo, a todo el ancho */
+@media (max-width: 640px) {
+  .mx-tour__card {
+    top: auto !important;
+    bottom: 12px;
+    left: 12px !important;
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .mx-tour__keys {
+    display: none;
+  }
+}
+
+/* Movimiento reducido: sin animaciones; cada demo muestra su cuadro final */
+@media (prefers-reduced-motion: reduce) {
+  .mx-tour *,
+  .mx-tour *::before,
+  .mx-tour *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .mx-tour .mx-d-pkt {
+    opacity: 0 !important;
+  }
 }
 
 /* ---------------------------------------------------------------------------
