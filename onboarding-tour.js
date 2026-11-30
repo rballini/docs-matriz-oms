@@ -30,7 +30,7 @@
 /*
  * Capa ambiental de fondo · #mx-ambient-bg
  * ---------------------------------------------------------------------------
- * Inserta una capa fija con el degradado de marca (estilos en styles.css,
+ * Inserta una capa fija con el degradado monocromático de fondo (estilos en styles.css,
  * sección 6e) y marca <html> con la clase mx-ambient-ready. Sin este script,
  * el CSS dibuja la misma capa con body::before.
  *

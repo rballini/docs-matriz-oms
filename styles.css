@@ -15,7 +15,7 @@
  *   6b. Splash de bienvenida de la home (marcado y lógica en /splash.js)
  *   6c. Modo claro: capas reforzadas (hero, formulario y menú índigo)
  *   6d. Tour guiado de bienvenida (marcado y lógica en /onboarding-tour.js)
- *   6e. Capa ambiental de degradado (#mx-ambient-bg) y superficies glassmorphism
+ *   6e. Capa ambiental de degradado monocromático (#mx-ambient-bg) y superficies glassmorphism
  *   7. Footer: logo de Primary como columna derecha (no modificar)
  *
  * Hooks usados (documentados por Mintlify): .card, .callout, .steps, .step,
@@ -2518,8 +2518,9 @@ html.mx-tour-open {
  * de este archivo la pise.
  *
  * Arquitectura
- *  1. #mx-ambient-bg: capa fija a pantalla completa con el color base y los
- *     halos. La inserta /onboarding-tour.js al final del <body> y le
+ *  1. #mx-ambient-bg: capa fija a pantalla completa con un degradado
+ *     monocromático (azul en oscuro, gris azulado en claro), sin halos de
+ *     color. La inserta /onboarding-tour.js al final del <body> y le
  *     agrega la clase mx-ambient-ready al <html>; si el script no corre, la
  *     misma capa se dibuja con body::before.
  *     Usa z-index: -1 (y no 0): así queda detrás de todo el contenido sin
@@ -2536,12 +2537,13 @@ html.mx-tour-open {
  *  3. Vidrio: hero, tarjetas, acordeones, tablas, código y callouts.
  * ------------------------------------------------------------------------- */
 :root {
-  --mx-ambient:
-    radial-gradient(ellipse 65% 55% at 15% 10%, rgba(59, 181, 140, 0.24) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 55% at 88% 85%, rgba(79, 70, 229, 0.18) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 45% at 55% 45%, rgba(90, 209, 168, 0.14) 0%, transparent 65%);
-  --mx-ambient-base: #ECEFF4;
-  --mx-blur: blur(18px) saturate(150%);
+  /* Degradado monocromático: gris azulado en los bordes, blanco luminoso en la zona de lectura */
+  --mx-ambient: radial-gradient(ellipse 85% 75% at 55% 25%, #F8FAFC 0%, #EEF2F7 55%, #E2E8F0 100%);
+  --mx-ambient-base: #EEF2F7;
+  --mx-blur: blur(16px) saturate(150%);
+  /* Barra superior: relleno translúcido uniforme y divisoria sutil */
+  --mx-navbar-bg: rgba(238, 242, 247, 0.80);
+  --mx-navbar-line: rgba(15, 23, 42, 0.08);
   --mx-glass-bg: rgba(255, 255, 255, 0.55);
   --mx-glass-bg-strong: rgba(255, 255, 255, 0.70); /* hover y barra superior */
   --mx-glass-border: rgba(255, 255, 255, 0.85);
@@ -2554,11 +2556,11 @@ html.mx-tour-open {
     0 0 0 1px rgba(59, 181, 140, 0.30);
 }
 .dark {
-  --mx-ambient:
-    radial-gradient(ellipse 65% 55% at 15% 12%, rgba(59, 181, 140, 0.26) 0%, transparent 70%),
-    radial-gradient(ellipse 65% 60% at 85% 82%, rgba(67, 56, 202, 0.32) 0%, transparent 72%),
-    radial-gradient(ellipse 45% 40% at 52% 48%, rgba(29, 20, 100, 0.38) 0%, transparent 65%);
-  --mx-ambient-base: #0B111E;
+  /* Degradado monocromático: azul noche en los bordes, azul pizarra en la zona de lectura */
+  --mx-ambient: radial-gradient(ellipse 85% 75% at 55% 25%, #16233E 0%, #0E1628 52%, #080D18 100%);
+  --mx-ambient-base: #0E1628;
+  --mx-navbar-bg: rgba(11, 17, 30, 0.78);
+  --mx-navbar-line: rgba(255, 255, 255, 0.08);
   --mx-glass-bg: rgba(15, 23, 42, 0.48);
   --mx-glass-bg-strong: rgba(15, 23, 42, 0.66);
   --mx-glass-border: rgba(255, 255, 255, 0.14);
@@ -2583,6 +2585,7 @@ html:not(.mx-ambient-ready) body::before {
   background-color: var(--mx-ambient-base);
   background-image: var(--mx-ambient);
   background-repeat: no-repeat;
+  background-attachment: fixed !important;
 }
 
 /* 2. Wrappers transparentes: html, body y layout de Mintlify */
@@ -2608,22 +2611,36 @@ main,
   }
 }
 
-/* Barra superior: vidrio con borde inferior fino.
- * #navbar está documentado; #navbar-transition es la capa de fondo del tema
- * "mint" (si no existiera, queda el fondo por defecto de Mintlify). */
+/* Barra superior: un único relleno translúcido, uniforme y continuo, para la
+ * fila del logo y la de pestañas, con una divisoria inferior sutil. Sin
+ * gradientes, reflejos ni sombras que formen escalones de color con el menú
+ * lateral. #navbar está documentado; #navbar-transition es la capa de fondo
+ * del tema "mint" y cubre toda la barra (incluidas las pestañas), por eso
+ * .nav-tabs queda transparente: con relleno propio se sumarían dos capas y
+ * aparecería un corte entre las dos filas. */
 #navbar {
-  border-bottom: 1px solid var(--mx-glass-border) !important;
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
-}
-.dark #navbar {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  background-color: transparent !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--mx-navbar-line) !important;
+  box-shadow: none !important;
 }
 #navbar-transition {
-  background-color: var(--mx-glass-bg-strong) !important;
-  background-image: var(--mx-glass-sheen);
-  -webkit-backdrop-filter: var(--mx-blur) !important;
-  backdrop-filter: var(--mx-blur) !important;
+  background-color: var(--mx-navbar-bg) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 0 !important;
+  box-shadow: none !important;
   opacity: 1 !important;
+}
+#navbar .nav-tabs,
+#navbar .nav-tabs > * {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+#navbar .nav-tabs {
+  border-top: 0 !important;
 }
 
 /* 3. Vidrio. Prefijo :root para ganar especificidad sobre las secciones 3, 3b
