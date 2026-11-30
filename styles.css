@@ -9,13 +9,13 @@
  *   2. Lectura y navegación (scrollbar, menú lateral, encabezados de grupo, métodos HTTP)
  *   3. Tarjetas, bloques de código y botones (superficies elevadas + micro-interacciones)
  *   3b. Profundidad del contenido: tablas, callouts y pasos (Steps)
- *   3c. Profundidad visual: fondo con degradados (mesh) y superficies glassmorphism
  *   4. Portada: hero, badges, bento grid y bloque de código tipo terminal
  *   5. Demos en video (.demo-video-frame) con cambio automático claro/oscuro
  *   6. Accesibilidad: movimiento reducido
  *   6b. Splash de bienvenida de la home (marcado y lógica en /splash.js)
  *   6c. Modo claro: capas reforzadas (hero, formulario y menú índigo)
  *   6d. Tour guiado de bienvenida (marcado y lógica en /onboarding-tour.js)
+ *   6e. Capa ambiental de degradado (#mx-ambient-bg) y superficies glassmorphism
  *   7. Footer: logo de Primary como columna derecha (no modificar)
  *
  * Hooks usados (documentados por Mintlify): .card, .callout, .steps, .step,
@@ -355,206 +355,6 @@ a.card:hover,
 }
 .dark .step [data-component-part="step-title"] {
   color: #FFFFFF;
-}
-
-/* ---------------------------------------------------------------------------
- * 3c. Profundidad visual: fondo atmosférico y superficies glassmorphism
- * ---------------------------------------------------------------------------
- * - Fondo: halos radiales esmeralda e índigo, fijos (background-attachment:
- *   fixed), sobre el color base de docs.json (#ECEFF4 / #0B111E). Se aplica en
- *   html y body, y los wrappers de layout de Mintlify se vuelven transparentes
- *   para que no lo tapen (sin tocar modales, búsqueda, menús ni tooltips).
- * - Superficies (tarjetas, acordeones, callouts, tablas, código, hero de la
- *   portada y barra superior): vidrio con blur(16px), borde claro de 1px,
- *   reflejo superior y sombra exterior difusa.
- * - Estas reglas reemplazan las superficies sólidas de las secciones 3, 3b y 4
- *   (van después en la cascada).
- * ------------------------------------------------------------------------- */
-:root {
-  --mx-mesh:
-    radial-gradient(70rem 46rem at 4% -6%, rgba(59, 181, 140, 0.20), transparent 60%),
-    radial-gradient(54rem 36rem at 52% -14%, rgba(59, 181, 140, 0.16), transparent 62%),
-    radial-gradient(64rem 46rem at 102% 104%, rgba(79, 70, 229, 0.16), transparent 62%),
-    radial-gradient(46rem 34rem at 82% 78%, rgba(29, 20, 100, 0.14), transparent 64%),
-    linear-gradient(180deg, #F2F4F8 0%, #ECEFF4 50%, #E8EBF3 100%);
-  --mx-blur: blur(16px) saturate(140%);
-  --mx-glass-bg: rgba(255, 255, 255, 0.58);
-  --mx-glass-bg-strong: rgba(255, 255, 255, 0.72); /* hover y barra superior */
-  --mx-glass-border: rgba(255, 255, 255, 0.85);
-  --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 40%);
-  --mx-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
-  --mx-glass-shadow: var(--mx-glass-highlight), 0 8px 32px rgba(15, 23, 42, 0.07);
-  --mx-glass-shadow-hover:
-    var(--mx-glass-highlight),
-    0 14px 40px rgba(15, 23, 42, 0.12),
-    0 0 0 1px rgba(59, 181, 140, 0.30);
-}
-.dark {
-  --mx-mesh:
-    radial-gradient(70rem 46rem at 4% -6%, rgba(59, 181, 140, 0.22), transparent 60%),
-    radial-gradient(54rem 36rem at 52% -14%, rgba(59, 181, 140, 0.18), transparent 62%),
-    radial-gradient(66rem 48rem at 102% 104%, rgba(46, 34, 158, 0.28), transparent 62%),
-    radial-gradient(46rem 34rem at 80% 76%, rgba(46, 34, 158, 0.24), transparent 64%),
-    linear-gradient(180deg, #0B111E 0%, #0B111E 100%);
-  --mx-glass-bg: rgba(15, 23, 42, 0.52);
-  --mx-glass-bg-strong: rgba(15, 23, 42, 0.68);
-  --mx-glass-border: rgba(255, 255, 255, 0.14);
-  --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%);
-  --mx-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
-  --mx-glass-shadow: var(--mx-glass-highlight), 0 10px 34px rgba(0, 0, 0, 0.45);
-  --mx-glass-shadow-hover:
-    var(--mx-glass-highlight),
-    0 16px 44px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(90, 209, 168, 0.32),
-    0 0 28px -10px rgba(59, 181, 140, 0.45);
-}
-
-/* Fondo de página con atmósfera, fijo al hacer scroll */
-html,
-body {
-  background-color: var(--mx-bg) !important;
-  background-image: var(--mx-mesh) !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-  background-size: 100% 100% !important;
-}
-
-/* Wrappers de layout de Mintlify que pintan el color de fondo encima del body.
- * Se excluyen la barra superior, el menú lateral (en mobile es un panel
- * superpuesto), los diálogos (búsqueda Ctrl+K), menús, listas desplegables,
- * tooltips, popovers y el tour/splash, que tienen que seguir siendo opacos.
- * Las clases bg-background-* las genera Mintlify a partir de docs.json. */
-#content-area,
-main,
-:is([class*="bg-background-light"], [class*="bg-background-dark"]):not(html):not(body):not(#navbar):not(#navbar *):not(#sidebar):not(#sidebar *):not([role="dialog"]):not([role="dialog"] *):not([role="menu"]):not([role="menu"] *):not([role="listbox"]):not([role="listbox"] *):not([role="tooltip"]):not([role="tooltip"] *):not([data-radix-popper-content-wrapper] *):not([cmdk-root]):not([cmdk-root] *):not(.mx-tour *):not(.mx-splash *) {
-  background-color: transparent !important;
-}
-@media (min-width: 1024px) {
-  /* En desktop el menú lateral es una columna fija: deja ver el fondo */
-  #sidebar,
-  #sidebar > div {
-    background-color: transparent !important;
-  }
-}
-
-/* Barra superior: vidrio con borde inferior fino y reflejo.
- * #navbar está documentado; #navbar-transition es la capa de fondo que usa
- * el tema "mint" (si no existiera, queda el fondo por defecto de Mintlify). */
-#navbar {
-  border-bottom: 1px solid var(--mx-glass-border) !important;
-  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
-}
-.dark #navbar {
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
-}
-#navbar-transition {
-  background-color: var(--mx-glass-bg-strong) !important;
-  background-image: var(--mx-glass-sheen);
-  -webkit-backdrop-filter: var(--mx-blur) !important;
-  backdrop-filter: var(--mx-blur) !important;
-  opacity: 1 !important;
-}
-
-/* Superficies de vidrio: tarjetas, acordeones, tablas, código, Note e Info.
- * Se usa background-color (y no el shorthand background) para conservar las
- * imágenes de fondo propias, como los halos de las tarjetas del bento. */
-.card,
-[data-component-part="card"],
-.accordion,
-#content table,
-.code-block,
-.code-group,
-.callout[data-callout-type="note"],
-.callout[data-callout-type="info"] {
-  background-color: var(--mx-glass-bg) !important;
-  background-image: var(--mx-glass-sheen);
-  border: 1px solid var(--mx-glass-border) !important;
-  -webkit-backdrop-filter: var(--mx-blur) !important;
-  backdrop-filter: var(--mx-blur) !important;
-  box-shadow: var(--mx-glass-shadow) !important;
-}
-.callout[data-callout-type="note"],
-.callout[data-callout-type="info"] {
-  border-left: 3px solid var(--mx-emerald) !important;
-}
-.dark .callout[data-callout-type="note"],
-.dark .callout[data-callout-type="info"] {
-  border-left-color: var(--mx-emerald-light) !important;
-}
-
-/* Callouts de color (Warning, Tip, Check…): conservan su tinte semántico y
- * suman vidrio, borde y reflejo */
-.callout {
-  -webkit-backdrop-filter: var(--mx-blur) !important;
-  backdrop-filter: var(--mx-blur) !important;
-  box-shadow: var(--mx-glass-shadow) !important;
-}
-.callout:hover {
-  box-shadow: var(--mx-glass-shadow-hover) !important;
-}
-
-/* Tarjetas: elevación al pasar el cursor */
-.card {
-  border-radius: 14px !important;
-  transition: transform 0.4s var(--mx-ease), box-shadow 0.4s var(--mx-ease),
-    border-color 0.4s var(--mx-ease), background-color 0.4s var(--mx-ease);
-}
-a.card:hover,
-.card:hover {
-  transform: translateY(-3px);
-  background-color: var(--mx-glass-bg-strong) !important;
-  border-color: var(--mx-border-hover) !important;
-  box-shadow: var(--mx-glass-shadow-hover) !important;
-}
-
-/* Código: hover con acento esmeralda; los bloques dentro de un grupo no se duplican */
-.code-block:hover,
-.code-group:hover {
-  border-color: rgba(59, 181, 140, 0.40) !important;
-  box-shadow: var(--mx-glass-shadow-hover) !important;
-}
-.code-group .code-block,
-.code-group .code-block:hover {
-  background: transparent !important;
-  border: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-}
-
-/* Tablas: el vidrio está en el contenedor; las filas pares, apenas marcadas */
-#content table tbody tr:nth-child(even) td {
-  background: rgba(148, 163, 184, 0.07);
-}
-
-/* Hero y terminal de la portada (introduction.mdx): vidrio que deja ver el
- * fondo. Solo se cambia el color de fondo: se mantienen las ondas, la red de
- * nodos y los halos que vienen en background-image (sección 4). */
-.mx-hero,
-.mx-terminal {
-  background-color: var(--mx-glass-bg) !important;
-  border: 1px solid var(--mx-glass-border) !important;
-  -webkit-backdrop-filter: var(--mx-blur);
-  backdrop-filter: var(--mx-blur);
-  box-shadow: var(--mx-glass-shadow) !important;
-}
-
-/* Pasos: al pasar el cursor, superficie de vidrio */
-.step:hover {
-  background: var(--mx-glass-bg);
-  box-shadow: var(--mx-glass-shadow);
-}
-
-/* Navegadores sin backdrop-filter: superficies casi opacas para mantener el contraste */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
-    --mx-glass-bg: rgba(255, 255, 255, 0.94);
-    --mx-glass-bg-strong: rgba(255, 255, 255, 0.97);
-  }
-  .dark {
-    --mx-glass-bg: rgba(15, 23, 42, 0.94);
-    --mx-glass-bg-strong: rgba(15, 23, 42, 0.97);
-  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1472,14 +1272,14 @@ html.mx-splash-open {
  * 6c. Modo claro: capas reforzadas
  * Todas las reglas usan html:not(.dark): el modo oscuro no se modifica.
  *  1. La barra superior, las tarjetas, las tablas y los bloques de código ya
- *     no son blanco sólido: usan el vidrio translúcido de la sección 3c.
+ *     no son blanco sólido: usan el vidrio translúcido de la sección 6e.
  *  2. Paneles del formulario en blanco sólido, con borde #CBD5E1 y sombra
- *     suave (el hero de la portada también usa vidrio).
+ *     suave (el hero de la portada usa el vidrio de la sección 6e).
  *  3. Identidad Primary (índigo suave) en los encabezados de grupo del menú.
  * ------------------------------------------------------------------------- */
 
 /* 2. Superficie sólida: paneles del formulario de homologación (el hero de la
- * portada usa el vidrio de la sección 3c) */
+ * portada usa el vidrio de la sección 6e) */
 html:not(.dark) .hf-set {
   background-color: #FFFFFF !important;
   border-color: #CBD5E1;
@@ -2708,6 +2508,222 @@ html.mx-tour-open {
   }
   .mx-tour .mx-d-pkt {
     opacity: 0 !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 6e. Capa ambiental de degradado y superficies glassmorphism
+ * ---------------------------------------------------------------------------
+ * Va al final de la cascada (antes del footer) para que ninguna regla previa
+ * de este archivo la pise.
+ *
+ * Arquitectura
+ *  1. #mx-ambient-bg: capa fija a pantalla completa con el color base y los
+ *     halos. La inserta /onboarding-tour.js al final del <body> y le
+ *     agrega la clase mx-ambient-ready al <html>; si el script no corre, la
+ *     misma capa se dibuja con body::before.
+ *     Usa z-index: -1 (y no 0): así queda detrás de todo el contenido sin
+ *     tener que cambiar el position ni el z-index de los contenedores de
+ *     Mintlify, que podrían romper la barra fija, los menús o los modales.
+ *  2. html, body y los wrappers de layout de Mintlify quedan transparentes
+ *     para que la capa se vea. Los modales, la búsqueda Ctrl+K, los menús,
+ *     las listas desplegables, los tooltips, el tour y el splash siguen
+ *     siendo opacos. El script marca además con .mx-bg-clear los contenedores
+ *     grandes que pintan el color base (#ECEFF4 / #0B111E) con clases que
+ *     estos selectores no alcanzan.
+ *     No se pisan --background-light ni --background-dark: Mintlify las usa
+ *     también en el modal de búsqueda y en los desplegables.
+ *  3. Vidrio: hero, tarjetas, acordeones, tablas, código y callouts.
+ * ------------------------------------------------------------------------- */
+:root {
+  --mx-ambient:
+    radial-gradient(ellipse 65% 55% at 15% 10%, rgba(59, 181, 140, 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 55% at 88% 85%, rgba(79, 70, 229, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 55% 45%, rgba(90, 209, 168, 0.14) 0%, transparent 65%);
+  --mx-ambient-base: #ECEFF4;
+  --mx-blur: blur(18px) saturate(150%);
+  --mx-glass-bg: rgba(255, 255, 255, 0.55);
+  --mx-glass-bg-strong: rgba(255, 255, 255, 0.70); /* hover y barra superior */
+  --mx-glass-border: rgba(255, 255, 255, 0.85);
+  --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 40%);
+  --mx-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+  --mx-glass-shadow: var(--mx-glass-highlight), 0 8px 30px rgba(15, 23, 42, 0.07);
+  --mx-glass-shadow-hover:
+    var(--mx-glass-highlight),
+    0 14px 40px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(59, 181, 140, 0.30);
+}
+.dark {
+  --mx-ambient:
+    radial-gradient(ellipse 65% 55% at 15% 12%, rgba(59, 181, 140, 0.26) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 60% at 85% 82%, rgba(67, 56, 202, 0.32) 0%, transparent 72%),
+    radial-gradient(ellipse 45% 40% at 52% 48%, rgba(29, 20, 100, 0.38) 0%, transparent 65%);
+  --mx-ambient-base: #0B111E;
+  --mx-glass-bg: rgba(15, 23, 42, 0.48);
+  --mx-glass-bg-strong: rgba(15, 23, 42, 0.66);
+  --mx-glass-border: rgba(255, 255, 255, 0.14);
+  --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%);
+  --mx-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+  --mx-glass-shadow: var(--mx-glass-highlight), 0 12px 36px rgba(0, 0, 0, 0.45);
+  --mx-glass-shadow-hover:
+    var(--mx-glass-highlight),
+    0 18px 46px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(90, 209, 168, 0.32),
+    0 0 28px -10px rgba(59, 181, 140, 0.45);
+}
+
+/* 1. Capa ambiental fija */
+#mx-ambient-bg,
+html:not(.mx-ambient-ready) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--mx-ambient-base);
+  background-image: var(--mx-ambient);
+  background-repeat: no-repeat;
+}
+
+/* 2. Wrappers transparentes: html, body y layout de Mintlify */
+html,
+body {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#__next,
+main,
+#content-area,
+.mx-bg-clear,
+:is([class*="bg-[#ECEFF4]"], [class*="bg-[#eceff4]"], [class*="bg-[#0B111E]"], [class*="bg-[#0b111e]"], [class*="bg-background"]):not(#navbar):not(#navbar *):not(#sidebar):not(#sidebar *):not([role="dialog"]):not([role="dialog"] *):not([role="menu"]):not([role="menu"] *):not([role="listbox"]):not([role="listbox"] *):not([role="tooltip"]):not([role="tooltip"] *):not([data-radix-popper-content-wrapper] *):not([cmdk-root]):not([cmdk-root] *):not([class*="sticky"]):not([class*="fixed"]):not(.mx-tour *):not(.mx-splash *) {
+  background-color: transparent !important;
+}
+@media (min-width: 1024px) {
+  /* En desktop el menú lateral es una columna del layout: deja ver la capa.
+   * En mobile es un panel superpuesto y conserva su fondo opaco. */
+  #sidebar,
+  #sidebar > div,
+  #sidebar-content {
+    background-color: transparent !important;
+  }
+}
+
+/* Barra superior: vidrio con borde inferior fino.
+ * #navbar está documentado; #navbar-transition es la capa de fondo del tema
+ * "mint" (si no existiera, queda el fondo por defecto de Mintlify). */
+#navbar {
+  border-bottom: 1px solid var(--mx-glass-border) !important;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
+}
+.dark #navbar {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+#navbar-transition {
+  background-color: var(--mx-glass-bg-strong) !important;
+  background-image: var(--mx-glass-sheen);
+  -webkit-backdrop-filter: var(--mx-blur) !important;
+  backdrop-filter: var(--mx-blur) !important;
+  opacity: 1 !important;
+}
+
+/* 3. Vidrio. Prefijo :root para ganar especificidad sobre las secciones 3, 3b
+ * y 4. Se usa background-color (no el shorthand) para conservar las imágenes
+ * de fondo propias: ondas y red de nodos del hero, halos del bento. */
+:root .mx-hero,
+:root .mx-terminal,
+:root .card,
+:root [data-component-part="card"],
+:root .accordion,
+:root #content table,
+:root .code-block,
+:root .code-group,
+:root .callout[data-callout-type="note"],
+:root .callout[data-callout-type="info"] {
+  background-color: var(--mx-glass-bg) !important;
+  -webkit-backdrop-filter: var(--mx-blur) !important;
+  backdrop-filter: var(--mx-blur) !important;
+  border: 1px solid var(--mx-glass-border) !important;
+  box-shadow: var(--mx-glass-shadow) !important;
+}
+:root .card,
+:root [data-component-part="card"],
+:root .accordion,
+:root #content table,
+:root .code-block,
+:root .code-group,
+:root .callout[data-callout-type="note"],
+:root .callout[data-callout-type="info"] {
+  background-image: var(--mx-glass-sheen);
+}
+:root .callout[data-callout-type="note"],
+:root .callout[data-callout-type="info"] {
+  border-left: 3px solid var(--mx-emerald) !important;
+}
+.dark .callout[data-callout-type="note"],
+.dark .callout[data-callout-type="info"] {
+  border-left-color: var(--mx-emerald-light) !important;
+}
+
+/* Callouts de color (Warning, Tip, Check…): conservan su tinte semántico y
+ * suman desenfoque, reflejo y sombra */
+:root .callout {
+  -webkit-backdrop-filter: var(--mx-blur) !important;
+  backdrop-filter: var(--mx-blur) !important;
+  box-shadow: var(--mx-glass-shadow) !important;
+}
+:root .callout:hover {
+  box-shadow: var(--mx-glass-shadow-hover) !important;
+}
+
+/* Tarjetas: elevación al pasar el cursor */
+:root .card {
+  border-radius: 14px !important;
+  transition: transform 0.4s var(--mx-ease), box-shadow 0.4s var(--mx-ease),
+    border-color 0.4s var(--mx-ease), background-color 0.4s var(--mx-ease);
+}
+:root a.card:hover,
+:root .card:hover {
+  transform: translateY(-3px);
+  background-color: var(--mx-glass-bg-strong) !important;
+  border-color: var(--mx-border-hover) !important;
+  box-shadow: var(--mx-glass-shadow-hover) !important;
+}
+
+/* Código: acento esmeralda al pasar el cursor; sin doble vidrio dentro de un grupo */
+:root .code-block:hover,
+:root .code-group:hover {
+  border-color: rgba(59, 181, 140, 0.40) !important;
+  box-shadow: var(--mx-glass-shadow-hover) !important;
+}
+:root .code-group .code-block,
+:root .code-group .code-block:hover {
+  background: transparent !important;
+  border: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Tablas: el vidrio está en el contenedor; filas pares apenas marcadas */
+:root #content table tbody tr:nth-child(even) td {
+  background: rgba(148, 163, 184, 0.07);
+}
+
+/* Pasos: al pasar el cursor, superficie de vidrio */
+:root .step:hover {
+  background: var(--mx-glass-bg);
+  box-shadow: var(--mx-glass-shadow);
+}
+
+/* Navegadores sin backdrop-filter: superficies casi opacas para mantener el contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --mx-glass-bg: rgba(255, 255, 255, 0.94);
+    --mx-glass-bg-strong: rgba(255, 255, 255, 0.97);
+  }
+  .dark {
+    --mx-glass-bg: rgba(15, 23, 42, 0.94);
+    --mx-glass-bg-strong: rgba(15, 23, 42, 0.97);
   }
 }
 

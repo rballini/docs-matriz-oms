@@ -4,6 +4,7 @@
  * Mintlify incluye automáticamente cualquier archivo .js de la raíz del
  * repositorio en todas las páginas (igual que splash.js): no hace falta
  * referenciarlo desde docs.json. Los estilos están en styles.css (sección 6d).
+ * Este archivo incluye también la capa ambiental de fondo (ver más abajo).
  *
  * Comportamiento
  *  - Se abre solo la primera vez que alguien entra a la home ("/" o
@@ -26,6 +27,92 @@
  * detectar la llegada a la home por navegación interna revisa la ruta cada
  * medio segundo hasta que el tour se muestra o ya estaba completado.
  */
+/*
+ * Capa ambiental de fondo · #mx-ambient-bg
+ * ---------------------------------------------------------------------------
+ * Inserta una capa fija con el degradado de marca (estilos en styles.css,
+ * sección 6e) y marca <html> con la clase mx-ambient-ready. Sin este script,
+ * el CSS dibuja la misma capa con body::before.
+ *
+ * Además barre los contenedores grandes del layout de Mintlify que pintan el
+ * color base (#ECEFF4 o #0B111E) y les agrega la clase mx-bg-clear, que los
+ * vuelve transparentes. Nunca toca diálogos (búsqueda Ctrl+K), menús, listas
+ * desplegables, tooltips, la barra superior, el tour, el splash ni elementos
+ * fijos o sticky (paneles superpuestos y encabezados que tapan el scroll).
+ */
+(function () {
+  "use strict";
+
+  if (window.__mxAmbientLoaded) return;
+  window.__mxAmbientLoaded = true;
+
+  var BASE_COLORS = ["rgb(236, 239, 244)", "rgb(11, 17, 30)"];
+  var SKIP =
+    '[role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], ' +
+    "[data-radix-popper-content-wrapper], [cmdk-root], #navbar, .mx-tour, .mx-splash, #mx-ambient-bg";
+  var layer = null;
+
+  function ensureLayer() {
+    if (!document.body) return;
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "mx-ambient-bg";
+      layer.setAttribute("aria-hidden", "true");
+    }
+    // Se agrega al final del <body> (como el splash) para no interferir con
+    // la hidratación de Mintlify; el z-index: -1 lo deja detrás de todo.
+    if (layer.parentNode !== document.body) document.body.appendChild(layer);
+    document.documentElement.classList.add("mx-ambient-ready");
+  }
+
+  function sweep() {
+    if (!document.body) return;
+    var minWidth = window.innerWidth * 0.5;
+    var els = document.body.querySelectorAll("div, main, section, article, aside");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.classList.contains("mx-bg-clear")) continue;
+      var cs = window.getComputedStyle(el);
+      if (BASE_COLORS.indexOf(cs.backgroundColor) === -1) continue;
+      if (cs.position === "fixed" || cs.position === "sticky") continue;
+      if (el.closest(SKIP)) continue;
+      if (el.getBoundingClientRect().width < minWidth) continue;
+      el.classList.add("mx-bg-clear");
+    }
+  }
+
+  var pending = 0;
+  function schedule() {
+    if (pending) return;
+    pending = window.setTimeout(function () {
+      pending = 0;
+      ensureLayer();
+      sweep();
+    }, 400);
+  }
+
+  function start() {
+    ensureLayer();
+    sweep();
+    window.setTimeout(schedule, 1500); // después de la hidratación
+    if (window.MutationObserver) {
+      // Navegación interna (SPA) o cambio de tema: vuelve a barrer.
+      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+      new MutationObserver(schedule).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    }
+  }
+
+  try {
+    if (document.body) start();
+    else document.addEventListener("DOMContentLoaded", start);
+  } catch (e) {
+    if (window.console) console.warn("[fondo] no se pudo inicializar:", e);
+  }
+})();
+
 (function () {
   "use strict";
 
