@@ -2537,23 +2537,22 @@ html.mx-tour-open {
  *  3. Vidrio: hero, tarjetas, acordeones, tablas, código y callouts.
  * ------------------------------------------------------------------------- */
 :root {
-  /* Modo claro: degradado azul pizarra frío y profundo, para que las
-   * superficies de cristal blancas resalten con fuerza */
-  --mx-ambient: radial-gradient(ellipse 85% 75% at 55% 22%, #E2E8F0 0%, #CFD9E6 50%, #BCC9DA 100%);
-  --mx-ambient-base: #CFD9E6;
-  --mx-blur: blur(18px) saturate(160%);
-  /* Barra superior: relleno translúcido uniforme y divisoria sutil */
-  --mx-navbar-bg: rgba(214, 224, 236, 0.82);
-  --mx-navbar-line: rgba(15, 23, 42, 0.10);
-  --mx-glass-bg: rgba(255, 255, 255, 0.76);
+  /* Modo claro: degradado gris perla luminoso y limpio */
+  --mx-ambient: radial-gradient(ellipse 85% 75% at 55% 22%, #F8FAFC 0%, #EDF2F7 52%, #E2E8F0 100%);
+  --mx-ambient-base: #EDF2F7;
+  --mx-blur: blur(18px) saturate(150%);
+  /* Barra superior: vidrio claro uniforme y divisoria sutil */
+  --mx-navbar-bg: rgba(241, 245, 249, 0.82);
+  --mx-navbar-line: rgba(15, 23, 42, 0.08);
+  --mx-glass-bg: rgba(255, 255, 255, 0.72);
   --mx-glass-bg-strong: rgba(255, 255, 255, 0.86); /* hover y botón del tour */
   --mx-glass-border: rgba(255, 255, 255, 0.92);
   --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 40%);
   --mx-glass-highlight: inset 0 1px 0 0 #FFFFFF;
   --mx-glass-shadow:
     var(--mx-glass-highlight),
-    0 10px 30px rgba(15, 23, 42, 0.09),
-    0 2px 6px rgba(15, 23, 42, 0.05);
+    0 8px 26px rgba(15, 23, 42, 0.07),
+    0 1px 4px rgba(15, 23, 42, 0.04);
   --mx-glass-shadow-hover:
     var(--mx-glass-highlight),
     0 16px 36px rgba(15, 23, 42, 0.13),
@@ -2607,12 +2606,24 @@ main,
   background-color: transparent !important;
 }
 @media (min-width: 1024px) {
-  /* En desktop el menú lateral es una columna del layout: deja ver la capa.
-   * En mobile es un panel superpuesto y conserva su fondo opaco. */
+  /* En desktop el menú lateral es una columna del layout: deja ver la capa,
+   * sin franjas más oscuras arriba de "PRIMEROS PASOS" (contenedor superior o
+   * wrapper sticky del menú). En mobile es un panel superpuesto y conserva
+   * su fondo opaco. Aplica a los dos temas. Las cápsulas de los grupos
+   * (.sidebar-group-header) y la línea guía del grupo activo no se tocan.
+   * .mx-sb-clear la agrega /onboarding-tour.js a los contenedores del menú
+   * que siguen pintando un fondo propio. */
   #sidebar,
-  #sidebar > div,
-  #sidebar-content {
+  #sidebar > *:not(.sidebar-group):not(.sidebar-group-header),
+  #sidebar > * > *:not(.sidebar-group):not(.sidebar-group-header),
+  #sidebar [class*="sticky"]:not(.sidebar-group-header),
+  #sidebar [data-testid="sidebar-top"],
+  #sidebar-content,
+  #sidebar .mx-sb-clear {
+    background: transparent !important;
     background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
   }
 }
 
@@ -2744,11 +2755,11 @@ html:not(.dark) [data-component-part="card"]:hover {
   border-color: rgba(59, 181, 140, 0.45) !important;
 }
 
-/* Modo claro: legibilidad sobre el fondo #CFD9E6 / #BCC9DA.
- * El gris secundario de Mintlify (#6B7280) queda en 2,9:1 y el esmeralda
- * #3BB58C del ítem activo en 1,5:1. Se usan pizarra #334155 (6,2:1 o más) e
- * índigo de marca #1D1464 (9,4:1 o más) para el ítem activo; la barra
- * esmeralda del ítem activo (sección 2) se mantiene como acento. */
+/* Modo claro: legibilidad del menú lateral y de la barra superior sobre el
+ * fondo gris perla. Pizarra #334155 (8,4:1 sobre #E2E8F0) para los textos e
+ * índigo de marca #1D1464 para el ítem activo, en lugar del esmeralda
+ * #3BB58C (2,1:1); la barra esmeralda del ítem activo (sección 2) se
+ * mantiene como acento. */
 html:not(.dark) #sidebar-content a,
 html:not(.dark) #navbar a:not(#topbar-cta-button a),
 html:not(.dark) #navbar button:not(.mx-tour-launcher) {

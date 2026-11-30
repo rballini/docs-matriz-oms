@@ -39,6 +39,7 @@
  * vuelve transparentes. Nunca toca diálogos (búsqueda Ctrl+K), menús, listas
  * desplegables, tooltips, la barra superior, el tour, el splash ni elementos
  * fijos o sticky (paneles superpuestos y encabezados que tapan el scroll).
+ * En desktop (>= 1024px) barre también el menú lateral (#sidebar).
  */
 (function () {
   "use strict";
@@ -79,6 +80,34 @@
       if (el.getBoundingClientRect().width < minWidth) continue;
       el.classList.add("mx-bg-clear");
     }
+    sweepSidebar();
+  }
+
+  // Desktop: el menú lateral es una columna del layout. Cualquier contenedor
+  // ancho del menú que pinte un fondo propio (por ejemplo, el wrapper sticky
+  // de arriba de "PRIMEROS PASOS") recibe .mx-sb-clear, que en styles.css
+  // solo actúa desde 1024px: en mobile el menú es un panel y sigue opaco.
+  // Se respetan las cápsulas de los grupos, los enlaces y los controles.
+  function sweepSidebar() {
+    if (window.innerWidth < 1024) return;
+    var sb = document.getElementById("sidebar");
+    if (!sb) return;
+    var sbWidth = sb.getBoundingClientRect().width;
+    if (!sbWidth) return;
+    var keep = ".sidebar-group-header, a, li, button, input, kbd, [role='dialog'], [role='menu'], [role='listbox']";
+    var els = [sb].concat(Array.prototype.slice.call(sb.querySelectorAll("div, nav, header, section, aside, ul")));
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.classList.contains("mx-sb-clear")) continue;
+      if (el !== sb && el.closest(keep)) continue;
+      var cs = window.getComputedStyle(el);
+      var painted =
+        (cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent") ||
+        cs.backgroundImage !== "none";
+      if (!painted) continue;
+      if (el.getBoundingClientRect().width < sbWidth * 0.8) continue;
+      el.classList.add("mx-sb-clear");
+    }
   }
 
   var pending = 0;
@@ -103,6 +132,7 @@
         attributeFilter: ["class"],
       });
     }
+    window.addEventListener("resize", schedule); // pasar a desktop: barre el menú lateral
   }
 
   try {
