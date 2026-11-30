@@ -2537,25 +2537,30 @@ html.mx-tour-open {
  *  3. Vidrio: hero, tarjetas, acordeones, tablas, código y callouts.
  * ------------------------------------------------------------------------- */
 :root {
-  /* Degradado monocromático: gris azulado en los bordes, blanco luminoso en la zona de lectura */
-  --mx-ambient: radial-gradient(ellipse 85% 75% at 55% 25%, #F8FAFC 0%, #EEF2F7 55%, #E2E8F0 100%);
-  --mx-ambient-base: #EEF2F7;
-  --mx-blur: blur(16px) saturate(150%);
+  /* Modo claro: degradado azul pizarra frío y profundo, para que las
+   * superficies de cristal blancas resalten con fuerza */
+  --mx-ambient: radial-gradient(ellipse 85% 75% at 55% 22%, #E2E8F0 0%, #CFD9E6 50%, #BCC9DA 100%);
+  --mx-ambient-base: #CFD9E6;
+  --mx-blur: blur(18px) saturate(160%);
   /* Barra superior: relleno translúcido uniforme y divisoria sutil */
-  --mx-navbar-bg: rgba(238, 242, 247, 0.80);
-  --mx-navbar-line: rgba(15, 23, 42, 0.08);
-  --mx-glass-bg: rgba(255, 255, 255, 0.55);
-  --mx-glass-bg-strong: rgba(255, 255, 255, 0.70); /* hover y barra superior */
-  --mx-glass-border: rgba(255, 255, 255, 0.85);
+  --mx-navbar-bg: rgba(214, 224, 236, 0.82);
+  --mx-navbar-line: rgba(15, 23, 42, 0.10);
+  --mx-glass-bg: rgba(255, 255, 255, 0.76);
+  --mx-glass-bg-strong: rgba(255, 255, 255, 0.86); /* hover y botón del tour */
+  --mx-glass-border: rgba(255, 255, 255, 0.92);
   --mx-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 40%);
-  --mx-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
-  --mx-glass-shadow: var(--mx-glass-highlight), 0 8px 30px rgba(15, 23, 42, 0.07);
+  --mx-glass-highlight: inset 0 1px 0 0 #FFFFFF;
+  --mx-glass-shadow:
+    var(--mx-glass-highlight),
+    0 10px 30px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.05);
   --mx-glass-shadow-hover:
     var(--mx-glass-highlight),
-    0 14px 40px rgba(15, 23, 42, 0.12),
-    0 0 0 1px rgba(59, 181, 140, 0.30);
+    0 16px 36px rgba(15, 23, 42, 0.13),
+    0 2px 6px rgba(15, 23, 42, 0.05);
 }
 .dark {
+  --mx-blur: blur(16px) saturate(150%); /* fijo: el modo claro usa otro valor */
   /* Degradado monocromático: azul noche en los bordes, azul pizarra en la zona de lectura */
   --mx-ambient: radial-gradient(ellipse 85% 75% at 55% 25%, #16233E 0%, #0E1628 52%, #080D18 100%);
   --mx-ambient-base: #0E1628;
@@ -2732,11 +2737,40 @@ main,
   box-shadow: var(--mx-glass-shadow);
 }
 
+/* Modo claro: borde esmeralda sutil al pasar el cursor por una tarjeta */
+html:not(.dark) a.card:hover,
+html:not(.dark) .card:hover,
+html:not(.dark) [data-component-part="card"]:hover {
+  border-color: rgba(59, 181, 140, 0.45) !important;
+}
+
+/* Modo claro: legibilidad sobre el fondo #CFD9E6 / #BCC9DA.
+ * El gris secundario de Mintlify (#6B7280) queda en 2,9:1 y el esmeralda
+ * #3BB58C del ítem activo en 1,5:1. Se usan pizarra #334155 (6,2:1 o más) e
+ * índigo de marca #1D1464 (9,4:1 o más) para el ítem activo; la barra
+ * esmeralda del ítem activo (sección 2) se mantiene como acento. */
+html:not(.dark) #sidebar-content a,
+html:not(.dark) #navbar a:not(#topbar-cta-button a),
+html:not(.dark) #navbar button:not(.mx-tour-launcher) {
+  color: #334155;
+}
+html:not(.dark) #sidebar-content a:hover,
+html:not(.dark) #navbar a:not(#topbar-cta-button a):hover {
+  color: #1D1464;
+}
+html:not(.dark) #sidebar-content li[data-active] > a,
+html:not(.dark) #sidebar-content a[class*="text-primary"],
+html:not(.dark) #navbar .nav-tabs a[class*="text-primary"],
+html:not(.dark) #navbar .nav-tabs a[aria-current="page"] {
+  color: #1D1464 !important;
+  font-weight: 600;
+}
+
 /* Navegadores sin backdrop-filter: superficies casi opacas para mantener el contraste */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --mx-glass-bg: rgba(255, 255, 255, 0.94);
-    --mx-glass-bg-strong: rgba(255, 255, 255, 0.97);
+    --mx-glass-bg: rgba(255, 255, 255, 0.95);
+    --mx-glass-bg-strong: rgba(255, 255, 255, 0.98);
   }
   .dark {
     --mx-glass-bg: rgba(15, 23, 42, 0.94);
